@@ -1,6 +1,6 @@
 {
   "name": "gopeed-extension-ef2",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "Gopeed extension to import and export IDM .ef2 batch files and ef2:// links",
   "license": "GPL-3.0-only",

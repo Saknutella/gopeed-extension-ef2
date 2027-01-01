@@ -492,16 +492,20 @@ export async function resolveEf2Context(ctx) {
     }
   }
 
-  // 2. Standard ef2://<base64> protocol URI
+  // 2. Standard ef2://<base64> protocol URI (with optional ?name=<folder> hint)
   if (isEf2Uri(rawUrl)) {
+    const uriParams = parseQueryParams(rawUrl);
+    const cleanUri = rawUrl.split(/[?#]/, 1)[0];
     let entries;
     try {
-      entries = parseEf2Uri(rawUrl);
+      entries = parseEf2Uri(cleanUri);
     } catch (err) {
       failMessage(`Failed to parse ef2:// link: ${err && err.message ? err.message : String(err)}`);
     }
     logInfo(`Parsed ${entries.length} EF2 entry(ies) from ef2:// URI`);
-    const batchName = entries.length > 0 ? displayName(entries[0], 0).replace(/\.[^.]+$/, '') : 'ef2_batch';
+    const batchName =
+      uriParams.name ||
+      (entries.length > 0 ? displayName(entries[0], 0).replace(/\.[^.]+$/, '') : 'ef2_batch');
     ctx.res = await buildResolveResource(entries, batchName, settings);
     return;
   }

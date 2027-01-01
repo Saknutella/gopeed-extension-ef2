@@ -67,6 +67,22 @@ const PICKER_HTML = `<!DOCTYPE html>
     color: var(--text);
     font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
   .footer {
     display: flex;
     align-items: center;
@@ -97,11 +113,18 @@ const PICKER_HTML = `<!DOCTYPE html>
 <body>
   <h1>Import IDM .ef2 File or Links</h1>
   <div id="drop" class="drop">
-    <strong>Click to choose .ef2 file(s) or drag &amp; drop here</strong>
+    <strong>Click to choose .ef2 file(s) or drag &amp; drop anywhere</strong>
     <p>Supports UTF-8, UTF-8 BOM, UTF-16, and GB18030 encoded .ef2 files</p>
     <input id="fileInput" type="file" accept=".ef2,.txt,*/*" multiple hidden />
   </div>
-  <textarea id="input" placeholder="Or paste .ef2 blocks (&lt; ... &gt;) or ef2:// links directly..."></textarea>
+  <div class="toolbar">
+    <label class="toggle">
+      <input id="autoImport" type="checkbox" checked />
+      Auto-import immediately after selecting / dropping file(s)
+    </label>
+    <button id="pasteBtn" type="button">Paste &amp; Import</button>
+  </div>
+  <textarea id="input" placeholder="Or paste .ef2 blocks (&lt; ... &gt;) or ef2:// links directly (Ctrl+Enter to import)..."></textarea>
   <div class="footer">
     <span id="status" class="status">Waiting for .ef2 file or pasted content...</span>
     <div class="actions">
@@ -114,11 +137,19 @@ const PICKER_HTML = `<!DOCTYPE html>
   window.__ef2PickerState = { status: 'pending', text: '', title: '' };
   var drop = document.getElementById('drop');
   var fileInput = document.getElementById('fileInput');
+  var autoImportEl = document.getElementById('autoImport');
+  var pasteBtn = document.getElementById('pasteBtn');
   var textarea = document.getElementById('input');
   var statusEl = document.getElementById('status');
   var importBtn = document.getElementById('importBtn');
   var cancelBtn = document.getElementById('cancelBtn');
   var pickedTitle = '';
+
+  function submitNow() {
+    var val = textarea.value.trim();
+    if (!val) return;
+    window.__ef2PickerState = { status: 'done', text: textarea.value, title: pickedTitle };
+  }
 
   function decodeBuffer(buf) {
     var bytes = new Uint8Array(buf);
@@ -161,6 +192,9 @@ const PICKER_HTML = `<!DOCTYPE html>
       .then(function (texts) {
         textarea.value = texts.join('\\r\\n');
         updateStatus();
+        if (autoImportEl.checked && textarea.value.trim()) {
+          submitNow();
+        }
       })
       .catch(function (err) {
         statusEl.textContent = 'Read failed: ' + err;
@@ -169,17 +203,52 @@ const PICKER_HTML = `<!DOCTYPE html>
 
   drop.addEventListener('click', function () { fileInput.click(); });
   fileInput.addEventListener('change', function () { handleFiles(fileInput.files); });
-  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('active'); });
-  drop.addEventListener('dragleave', function () { drop.classList.remove('active'); });
-  drop.addEventListener('drop', function (e) {
+  window.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('active'); });
+  window.addEventListener('dragleave', function (e) {
+    if (e.relatedTarget === null) drop.classList.remove('active');
+  });
+  window.addEventListener('drop', function (e) {
     e.preventDefault();
     drop.classList.remove('active');
-    handleFiles(e.dataTransfer && e.dataTransfer.files);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+  pasteBtn.addEventListener('click', function () {
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+      textarea.focus();
+      statusEl.textContent = 'Clipboard API unavailable — press Ctrl+V in the box below.';
+      return;
+    }
+    navigator.clipboard.readText().then(function (clip) {
+      if (!clip || !clip.trim()) {
+        statusEl.textContent = 'Clipboard is empty.';
+        return;
+      }
+      pickedTitle = 'ef2_clipboard';
+      textarea.value = clip;
+      updateStatus();
+      if (autoImportEl.checked) {
+        submitNow();
+      }
+    }).catch(function () {
+      textarea.focus();
+      statusEl.textContent = 'Clipboard permission denied — press Ctrl+V in the box below.';
+    });
   });
   textarea.addEventListener('input', updateStatus);
-  importBtn.addEventListener('click', function () {
-    window.__ef2PickerState = { status: 'done', text: textarea.value, title: pickedTitle };
+  textarea.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      submitNow();
+    }
   });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      window.__ef2PickerState = { status: 'cancelled', text: '', title: '' };
+    }
+  });
+  importBtn.addEventListener('click', submitNow);
   cancelBtn.addEventListener('click', function () {
     window.__ef2PickerState = { status: 'cancelled', text: '', title: '' };
   });

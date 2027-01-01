@@ -363,10 +363,11 @@ test('real Gopeed CLI end-to-end verification', async (t) => {
       EXT_DIR,
       '-format',
       'json',
-      `ef2://${b64}`,
+      `ef2://${b64}?name=GoFile_Pack`,
     ]);
     assert.equal(resCmd.code, 0, resCmd.stderr);
     const resolved = parseJsonOutput(resCmd.stdout);
+    assert.equal(resolved.res.name, 'GoFile_Pack');
     assert.deepEqual(
       resolved.res.files.map((f) => f.name),
       ['dup.bin', 'dup(1).bin'],
