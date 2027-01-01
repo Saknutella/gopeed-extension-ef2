@@ -8,46 +8,45 @@ Import and export IDM `.ef2` batch files and `ef2://` links in [Gopeed](https://
 
 </div>
 
-## Features
+## Quick Start (How to Import Local `.ef2` Files)
 
-- **`ef2://` protocol links**: resolves `ef2://<base64>` URIs (both `MotooriKashin/ef2` CLI flags and Base64-encoded `.ef2` blocks, plus optional `?name=<folder>`).
-- **Online `.ef2` URLs**: parses `http(s)://.../*.ef2` links directly into Gopeed tasks (toggleable in extension settings).
-- **Local `.ef2` import**:
-  - **Windows double-click `.ef2` & `ef2://` handler** (`tools/windows/install.cmd`) — double-click any local `.ef2` file (or click it in your browser download bar) to open it straight in Gopeed via `gopeed:///create`, with zero REST API setup, zero admin rights, and zero background daemon.
-  - `ef2://pick` — opens a desktop WebView file picker with multi-file drag-and-drop (appends multiple `.ef2` files before importing), UTF-8 / UTF-16 / GB18030 decoding, and clipboard paste.
-  - `ef2://paste` — parses `.ef2` blocks or `ef2://` links pasted into extension settings (works on all platforms, including single-line inputs).
-- **Preserve headers & credentials**: keeps `Cookie`, `Referer`, `User-Agent`, HTTP Basic Auth (`username` / `password`), FTP credentials, `postdata` (`POST`), and custom headers per file.
-- **Export tasks**: resolve `ef2://export` or `ef2://export-uri` (with Gopeed's REST API enabled) to download your HTTP/FTP task list as a `.ef2` file or `ef2://` links.
+Gopeed extensions do not add sidebar buttons or custom menu items — everything is triggered from Gopeed's **Create Task (`+`)** dialog:
 
-## Usage
+1. Click **Create Task** (`+`) in Gopeed.
+2. Enter **`ef2://pick`** in the download link box and click **Confirm** (leave *Direct Download* unchecked).
+3. An **Import IDM .ef2 File** window will open. Drop or select one or more `.ef2` files (each drop appends to the list), then click **Import**.
+4. Review the parsed file list in Gopeed and start downloading — every link keeps its own `Cookie`, `Referer`, `User-Agent`, Basic Auth, `POST` data, and custom headers.
 
-Create a new task in Gopeed using any of the following inputs:
+> Tip: After running `ef2://pick` once, it stays in the **History** (`🕒`) button inside the Create Task box for one-click reuse.
+
+## All Supported Inputs
+
+Enter any of the following in Gopeed's **Create Task** dialog:
 
 | Input | Action |
 | :--- | :--- |
-| Double-click `.ef2` *(Windows, optional)* | Open local `.ef2` files directly in Gopeed after running `tools/windows/install.cmd` |
-| `https://example.com/list.ef2` | Fetch and parse an online `.ef2` batch file |
-| `ef2://<base64>` | Decode and import an `ef2://` link |
-| `ef2://pick` | Open a desktop file picker (drop or select multiple `.ef2` files, then click Import) |
-| `ef2://paste` | Import `.ef2` / `ef2://` content saved in extension settings |
+| `ef2://pick` | Open the desktop `.ef2` file picker window (drop or select multiple `.ef2` files, then click **Import**) |
+| `ef2://paste` | Import `.ef2` blocks or `ef2://` links saved in extension settings (`Pasted .ef2 / ef2:// content`) |
+| `ef2://<base64>` | Decode and import an `ef2://` link (supports `MotooriKashin/ef2` CLI flags, Base64 `.ef2` blocks, and optional `?name=<folder>`) |
+| `https://example.com/list.ef2` | Fetch and parse an online `.ef2` batch file (toggleable in extension settings) |
 | `ef2://export` | Export Gopeed HTTP/FTP tasks to `gopeed-tasks.ef2` (supports `?status=all\|active\|done\|error&name=...`) |
 | `ef2://export-uri` | Export Gopeed HTTP/FTP tasks to `ef2://` links |
+| Double-click `.ef2` *(Windows, optional)* | Open local `.ef2` files directly in Gopeed after running [`tools/windows/install.cmd`](tools/windows/install.cmd) |
 
 > For `ef2://export` and `ef2://export-uri`, enable **Settings → Advanced → API** in Gopeed (and set the API URL/token in this extension's settings if customized).
 
-## Windows Double-Click `.ef2` Setup (Optional)
+## Features
 
-Because Gopeed extensions run in a sandbox without direct disk access, you can optionally register `.ef2` files and `ef2://` links on Windows so double-clicking any `.ef2` file opens it directly in Gopeed:
-
-1. Run [`tools/windows/install.cmd`](tools/windows/install.cmd) (registers under `HKCU` only — no Administrator rights or background service required).
-2. Double-click any `.ef2` file (or click it directly in your browser's download bar) → Gopeed opens the Create Task dialog pre-filled and ready to download.
-3. To remove at any time, run [`tools/windows/uninstall.cmd`](tools/windows/uninstall.cmd).
+- **Full header & credential preservation**: keeps `Cookie`, `Referer`, `User-Agent`, HTTP Basic Auth (`username` / `password`), FTP credentials, `postdata` (`POST`), and custom headers per file.
+- **Broad encoding support**: handles UTF-8, UTF-8 BOM, UTF-16 LE/BE, and GB18030 (in `ef2://pick` and the Windows handler).
+- **Multi-file `.ef2` batching**: group imported links into a folder or create independent tasks; deduplicates colliding filenames automatically.
+- **Windows double-click `.ef2` & `ef2://` handler** (optional): run [`tools/windows/install.cmd`](tools/windows/install.cmd) (registers under `HKCU` only — no Administrator rights, no REST API, and no background daemon required). Run [`tools/windows/uninstall.cmd`](tools/windows/uninstall.cmd) to remove.
 
 ## Install
 
 - **Extension Store**: search `IDM EF2` in Gopeed → **Extensions** → **Store**.
 - **From Git**: in Gopeed → **Extensions** → click **Install from URL** (`🔗+`), enter `https://github.com/Saknutella/gopeed-extension-ef2`.
-- **Local / Developer Mode (Desktop)**: in Gopeed → **Extensions**, rapidly click the top-right **Install from URL** link icon (`🔗+`) **5 times within 2 seconds** (keep clicking the icon even after the popover opens). A **folder icon** (**Load local extension**) will appear next to it — click it and select this directory.
+- **Local / Developer Mode (Desktop)**: in Gopeed → **Extensions**, rapidly click the top-right **Install from URL** link icon (`🔗+`) **5 times within 2 seconds** (keep clicking even after the popover opens). A **folder icon** (**Load local extension**) will appear next to it — click it and select this directory.
 
 ## Development & Tests
 
