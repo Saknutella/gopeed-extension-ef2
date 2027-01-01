@@ -1514,11 +1514,11 @@ const PICKER_HTML = `<!DOCTYPE html>
     <input id="fileInput" type="file" accept=".ef2,.txt,*/*" multiple hidden />
   </div>
   <div class="toolbar">
-    <label class="toggle">
-      <input id="autoImport" type="checkbox" checked />
-      Auto-import immediately after selecting / dropping file(s)
-    </label>
-    <button id="pasteBtn" type="button">Paste &amp; Import</button>
+    <span id="fileSummary" class="toggle">Drop or pick one or more .ef2 files (each drop appends)</span>
+    <div class="actions">
+      <button id="pasteBtn" type="button">Paste</button>
+      <button id="clearBtn" type="button" disabled>Clear</button>
+    </div>
   </div>
   <textarea id="input" placeholder="Or paste .ef2 blocks (&lt; ... &gt;) or ef2:// links directly (Ctrl+Enter to import)..."></textarea>
   <div class="footer">
@@ -1533,18 +1533,29 @@ const PICKER_HTML = `<!DOCTYPE html>
   window.__ef2PickerState = { status: 'pending', text: '', title: '' };
   var drop = document.getElementById('drop');
   var fileInput = document.getElementById('fileInput');
-  var autoImportEl = document.getElementById('autoImport');
+  var fileSummaryEl = document.getElementById('fileSummary');
   var pasteBtn = document.getElementById('pasteBtn');
+  var clearBtn = document.getElementById('clearBtn');
   var textarea = document.getElementById('input');
   var statusEl = document.getElementById('status');
   var importBtn = document.getElementById('importBtn');
   var cancelBtn = document.getElementById('cancelBtn');
-  var pickedTitle = '';
+  var loadedFiles = [];
+
+  function currentTitle() {
+    if (loadedFiles.length === 1) {
+      return loadedFiles[0].replace(/\\.[^.]+$/, '');
+    }
+    if (loadedFiles.length > 1) {
+      return loadedFiles[0].replace(/\\.[^.]+$/, '') + '_batch';
+    }
+    return 'ef2_batch';
+  }
 
   function submitNow() {
     var val = textarea.value.trim();
     if (!val) return;
-    window.__ef2PickerState = { status: 'done', text: textarea.value, title: pickedTitle };
+    window.__ef2PickerState = { status: 'done', text: textarea.value, title: currentTitle() };
   }
 
   function decodeBuffer(buf) {
@@ -1567,6 +1578,14 @@ const PICKER_HTML = `<!DOCTYPE html>
   function updateStatus() {
     var val = textarea.value.trim();
     importBtn.disabled = !val;
+    clearBtn.disabled = !val && loadedFiles.length === 0;
+    if (loadedFiles.length === 0) {
+      fileSummaryEl.textContent = 'Drop or pick one or more .ef2 files (each drop appends)';
+    } else if (loadedFiles.length === 1) {
+      fileSummaryEl.textContent = 'Loaded 1 file: ' + loadedFiles[0];
+    } else {
+      fileSummaryEl.textContent = 'Loaded ' + loadedFiles.length + ' files: ' + loadedFiles.join(', ');
+    }
     if (!val) {
       statusEl.textContent = 'Waiting for .ef2 file or pasted content...';
       return;
@@ -1574,23 +1593,28 @@ const PICKER_HTML = `<!DOCTYPE html>
     var blocks = (val.match(/^</gm) || []).length;
     var uris = (val.match(/^ef2:\\/\\//gim) || []).length;
     var approx = blocks + uris;
-    statusEl.textContent = (pickedTitle ? pickedTitle + ' — ' : '') +
-      (approx > 0 ? ('Detected ~' + approx + ' item(s)') : 'Ready to parse');
+    statusEl.textContent = (approx > 0 ? ('Detected ~' + approx + ' item(s)') : 'Ready to parse') +
+      ' — click Import when done';
+  }
+
+  function appendText(chunk) {
+    var clean = String(chunk || '').trim();
+    if (!clean) return;
+    var existing = textarea.value.trim();
+    textarea.value = existing ? (existing + '\\r\\n' + clean) : clean;
   }
 
   function handleFiles(fileList) {
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
-    pickedTitle = files.length === 1
-      ? files[0].name.replace(/\\.[^.]+$/, '')
-      : files[0].name.replace(/\\.[^.]+$/, '') + '_batch';
     Promise.all(files.map(function (f) { return f.arrayBuffer().then(decodeBuffer); }))
       .then(function (texts) {
-        textarea.value = texts.join('\\r\\n');
-        updateStatus();
-        if (autoImportEl.checked && textarea.value.trim()) {
-          submitNow();
+        for (var i = 0; i < files.length; i++) {
+          loadedFiles.push(files[i].name);
         }
+        appendText(texts.join('\\r\\n'));
+        fileInput.value = '';
+        updateStatus();
       })
       .catch(function (err) {
         statusEl.textContent = 'Read failed: ' + err;
@@ -1621,16 +1645,18 @@ const PICKER_HTML = `<!DOCTYPE html>
         statusEl.textContent = 'Clipboard is empty.';
         return;
       }
-      pickedTitle = 'ef2_clipboard';
-      textarea.value = clip;
+      appendText(clip);
       updateStatus();
-      if (autoImportEl.checked) {
-        submitNow();
-      }
     }).catch(function () {
       textarea.focus();
       statusEl.textContent = 'Clipboard permission denied — press Ctrl+V in the box below.';
     });
+  });
+  clearBtn.addEventListener('click', function () {
+    loadedFiles = [];
+    textarea.value = '';
+    fileInput.value = '';
+    updateStatus();
   });
   textarea.addEventListener('input', updateStatus);
   textarea.addEventListener('keydown', function (e) {

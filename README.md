@@ -14,7 +14,7 @@ Import and export IDM `.ef2` batch files and `ef2://` links in [Gopeed](https://
 - **Online `.ef2` URLs**: parses `http(s)://.../*.ef2` links directly into Gopeed tasks (toggleable in extension settings).
 - **Local `.ef2` import**:
   - **Windows double-click `.ef2` & `ef2://` handler** (`tools/windows/install.cmd`) — double-click any local `.ef2` file (or click it in your browser download bar) to open it straight in Gopeed via `gopeed:///create`, with zero REST API setup, zero admin rights, and zero background daemon.
-  - `ef2://pick` — opens a desktop WebView file picker with drag-and-drop (auto-imports immediately on drop/select), UTF-8 / UTF-16 / GB18030 decoding, and one-click clipboard paste.
+  - `ef2://pick` — opens a desktop WebView file picker with multi-file drag-and-drop (appends multiple `.ef2` files before importing), UTF-8 / UTF-16 / GB18030 decoding, and clipboard paste.
   - `ef2://paste` — parses `.ef2` blocks or `ef2://` links pasted into extension settings (works on all platforms, including single-line inputs).
 - **Preserve headers & credentials**: keeps `Cookie`, `Referer`, `User-Agent`, HTTP Basic Auth (`username` / `password`), FTP credentials, `postdata` (`POST`), and custom headers per file.
 - **Export tasks**: resolve `ef2://export` or `ef2://export-uri` (with Gopeed's REST API enabled) to download your HTTP/FTP task list as a `.ef2` file or `ef2://` links.
@@ -28,7 +28,7 @@ Create a new task in Gopeed using any of the following inputs:
 | Double-click `.ef2` *(Windows, optional)* | Open local `.ef2` files directly in Gopeed after running `tools/windows/install.cmd` |
 | `https://example.com/list.ef2` | Fetch and parse an online `.ef2` batch file |
 | `ef2://<base64>` | Decode and import an `ef2://` link |
-| `ef2://pick` | Open a desktop file picker (drag & drop auto-imports immediately) |
+| `ef2://pick` | Open a desktop file picker (drop or select multiple `.ef2` files, then click Import) |
 | `ef2://paste` | Import `.ef2` / `ef2://` content saved in extension settings |
 | `ef2://export` | Export Gopeed HTTP/FTP tasks to `gopeed-tasks.ef2` (supports `?status=all\|active\|done\|error&name=...`) |
 | `ef2://export-uri` | Export Gopeed HTTP/FTP tasks to `ef2://` links |
