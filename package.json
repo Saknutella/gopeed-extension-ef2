@@ -1,0 +1,16 @@
+{
+  "name": "gopeed-extension-ef2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gopeed extension to import and export IDM .ef2 batch files and ef2:// links",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/parser.test.mjs test/exporter.test.mjs",
+    "test:e2e": "node scripts/build.mjs && node --test test/gopeed-e2e.test.mjs",
+    "test:all": "node scripts/build.mjs && node --test"
+  },
+  "devDependencies": {
+    "gopeed": "^2.1.0"
+  }
+}
