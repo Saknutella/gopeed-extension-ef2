@@ -4,7 +4,7 @@
   "title": "IDM EF2",
   "description": "Import and export IDM .ef2 batch files and ef2:// links in Gopeed, preserving Cookie, Referer, User-Agent, HTTP Basic Auth, POST data, and custom headers.",
   "icon": "icon.png",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "homepage": "https://github.com/Saknutella/gopeed-extension-ef2",
   "repository": {
     "url": "https://github.com/Saknutella/gopeed-extension-ef2"
